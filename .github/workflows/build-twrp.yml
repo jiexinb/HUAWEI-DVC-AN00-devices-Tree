@@ -1,0 +1,96 @@
+name: Build TWRP for Huawei DVC-AN00
+
+on:
+  workflow_dispatch:
+
+env:
+  LC_ALL: C
+  TZ: UTC
+  ALLOW_MISSING_DEPENDENCIES: "true"
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Free up disk space
+        uses: jlumbroso/free-disk-space@main
+        with:
+          tool-cache: true
+          android: true
+          dotnet: true
+          haskell: true
+          large-packages: true
+          swap-storage: true
+
+      - name: Set up JDK 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y bc bison build-essential ccache curl flex \
+            g++-multilib gcc-multilib git gnupg gperf libelf-dev liblz4-tool \
+            libsdl1.2-dev libssl-dev libxml2 libxml2-utils lzop pngcrush rsync \
+            schedtool squashfs-tools xsltproc zip zlib1g-dev python3 lz4 xz-utils zstd
+          sudo apt-get install -y lib32ncurses5-dev lib32readline-dev lib32z1-dev \
+            libncurses5 libncurses5-dev || true
+          # AOSP10 still calls `python` in a few places; provide python2 if available
+          sudo apt-get install -y python2 python2.7 || true
+          if command -v python2 >/dev/null 2>&1; then
+            sudo ln -sf "$(command -v python2)" /usr/local/bin/python
+          fi
+
+      - name: Install repo tool
+        run: |
+          mkdir -p ~/bin
+          curl -s https://storage.googleapis.com/git-repo-downloads/repo > ~/bin/repo
+          chmod +x ~/bin/repo
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Init and sync TWRP (twrp-10.0 / Android 10)
+        run: |
+          set -e
+          mkdir -p "$HOME/twrp" && cd "$HOME/twrp"
+          git config --global user.name "ci"
+          git config --global user.email "ci@localhost"
+          repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni -b twrp-10.0-deprecated
+          repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
+
+      - name: Copy device tree
+        run: |
+          mkdir -p "$HOME/twrp/device/huawei"
+          cp -a "$GITHUB_WORKSPACE/device/huawei/dvc_an00" "$HOME/twrp/device/huawei/"
+
+      - name: Build recoveryimage
+        run: |
+          set -e
+          cd "$HOME/twrp"
+          export USE_CCACHE=1
+          export CCACHE_EXEC=/usr/bin/ccache
+          export CCACHE_DIR="$HOME/.ccache"
+          ccache -M 10G
+          source build/envsetup.sh
+          lunch omni_dvc_an00-userdebug
+          mka recoveryimage -j"$(nproc)"
+
+      - name: Make flashable recovery_ramdisk (32MiB, kernel_size=0)
+        run: |
+          set -e
+          IMG="$(find "$HOME/twrp/out/target/product" -name recovery.img | head -n1)"
+          echo "built recovery.img: $IMG"
+          ls -l "$IMG"
+          python3 "$GITHUB_WORKSPACE/tools/make_recovery_ramdisk.py" \
+            "$IMG" recovery_ramdisk_twrp.img
+          ls -l recovery_ramdisk_twrp.img
+
+      - name: Upload artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: recovery_ramdisk_twrp
+          path: recovery_ramdisk_twrp.img

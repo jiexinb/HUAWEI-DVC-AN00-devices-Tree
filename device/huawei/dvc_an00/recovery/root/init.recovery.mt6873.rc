@@ -1,0 +1,16 @@
+# Device-specific init for Huawei DVC-AN00 (MT6873), imported by TWRP as
+# /init.recovery.${ro.hardware}.rc  (ro.hardware should be "mt6873").
+on early-init
+    setprop ro.hardware mt6873
+    # do not turn a recoverable oops into a panic during bring-up
+    write /proc/sys/kernel/panic_on_oops 0
+    write /proc/sys/kernel/panic 0
+
+on init
+    mkdir /dev/graphics 0755
+    mkdir /dev/block 0755
+
+on boot
+    setprop ro.secure 0
+    setprop ro.debuggable 1
+    setprop service.adb.root 1

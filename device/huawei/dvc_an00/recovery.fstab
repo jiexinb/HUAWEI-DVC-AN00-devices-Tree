@@ -1,0 +1,38 @@
+# TWRP recovery.fstab for Huawei DVC-AN00 (MT6873)
+# Derived from the device's real fstab.mt6873 (MTK) and recovery layout.
+# Format: <mountpoint> <fstype> <device> [device2] [flags=...]
+# MTK creates /dev/block/by-name/<name> symlinks via ueventd.
+
+# ---- static system partitions (Huawei/HarmonyOS uses separate partitions, not super) ----
+/system         ext4   /dev/block/by-name/system        flags=display="System";backup=1
+/system_root    ext4   /dev/block/by-name/system        flags=display="System"
+/vendor         ext4   /dev/block/by-name/vendor        flags=display="Vendor";backup=1
+/hw_product     ext4   /dev/block/by-name/hw_product    flags=display="hw_product";backup=1
+/version        ext4   /dev/block/by-name/version       flags=display="version"
+/cust           ext4   /dev/block/by-name/cust          flags=display="cust";backup=1
+
+# ---- data / cache ----
+/data           f2fs   /dev/block/by-name/userdata      flags=display="Data";wipeingui;wipeduringfactoryreset;mounttodecrypt;encryptable=aes-256-xts:aes-256-cts;length=-16384
+/cache          ext4   /dev/block/by-name/cache         flags=display="Cache";wipeingui;wipeduringfactoryreset
+/metadata       ext4   /dev/block/by-name/metadata
+/log            ext4   /dev/block/by-name/log
+/nvdata         ext4   /dev/block/by-name/nvdata
+/persist        ext4   /dev/block/by-name/persist       flags=display="Persist"
+/persistent     emmc   /dev/block/by-name/frp           flags=display="FRP"
+
+# ---- small partitions ----
+/boot           emmc   /dev/block/by-name/boot          flags=display="Boot";backup=1;flashimg=1
+/recovery       emmc   /dev/block/by-name/recovery      flags=display="Recovery";backup=1;flashimg=1
+/dtbo           emmc   /dev/block/by-name/dtbo          flags=display="Dtbo";backup=1;flashimg=1
+/vbmeta         emmc   /dev/block/by-name/vbmeta        flags=display="VBMeta";backup=1;flashimg=1
+/misc           emmc   /dev/block/by-name/misc
+/para           emmc   /dev/block/by-name/para
+/expdb          emmc   /dev/block/by-name/expdb
+/seccfg         emmc   /dev/block/by-name/seccfg
+/proinfo        emmc   /dev/block/by-name/proinfo
+/nvram          emmc   /dev/block/by-name/nvram
+/otp            emmc   /dev/block/by-name/otp
+
+# ---- external storage ----
+/external_sd    auto   /dev/block/mmcblk1p1             flags=display="MicroSD";storage;wipeingui;removable
+/usb_otg        auto   /dev/block/sda1                  flags=display="USB OTG";storage;wipeingui;removable
