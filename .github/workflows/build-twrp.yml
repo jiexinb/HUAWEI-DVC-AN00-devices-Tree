@@ -60,6 +60,10 @@ jobs:
           git config --global user.name "ci"
           git config --global user.email "ci@localhost"
           repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni -b twrp-10.0-deprecated
+          # twrp-extras.xml is NOT included by default: it replaces AOSP recovery with TeamWin TWRP
+          mkdir -p "$HOME/twrp/.repo/local_manifests"
+          curl -sL "https://raw.githubusercontent.com/minimal-manifest-twrp/platform_manifest_twrp_omni/twrp-10.0-deprecated/twrp-extras.xml" \
+            -o "$HOME/twrp/.repo/local_manifests/twrp-extras.xml"
           repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
 
       - name: Copy device tree
