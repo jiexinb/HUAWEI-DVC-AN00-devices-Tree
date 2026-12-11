@@ -10,3 +10,7 @@ PRODUCT_MODEL := DVC-AN00
 PRODUCT_MANUFACTURER := HUAWEI
 
 PRODUCT_GMS_CLIENTID_BASE := android-huawei
+
+# TWRP recovery binary -> TARGET_RECOVERY_ROOT_OUT/system/bin/recovery
+PRODUCT_PACKAGES += \
+    recovery
