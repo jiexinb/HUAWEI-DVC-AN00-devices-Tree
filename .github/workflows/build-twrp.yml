@@ -60,11 +60,11 @@ jobs:
           git config --global user.name "ci"
           git config --global user.email "ci@localhost"
           repo init --depth=1 -u https://github.com/minimal-manifest-twrp/platform_manifest_twrp_omni -b twrp-10.0-deprecated
-          # twrp-extras.xml is NOT included by default: it replaces AOSP recovery with TeamWin TWRP
-          mkdir -p "$HOME/twrp/.repo/local_manifests"
-          curl -sL "https://raw.githubusercontent.com/minimal-manifest-twrp/platform_manifest_twrp_omni/twrp-10.0-deprecated/twrp-extras.xml" \
-            -o "$HOME/twrp/.repo/local_manifests/twrp-extras.xml"
           repo sync -c -j"$(nproc)" --force-sync --no-clone-bundle --no-tags
+          # deprecated manifest leaves AOSP/omni recovery in place. Replace with TeamWin TWRP.
+          rm -rf bootable/recovery vendor/omni
+          git clone --depth 1 -b android-10.0 https://github.com/TeamWin/android_bootable_recovery bootable/recovery
+          git clone --depth 1 -b android-10   https://github.com/TeamWin/android_vendor_omni   vendor/omni
 
       - name: Copy device tree
         run: |
