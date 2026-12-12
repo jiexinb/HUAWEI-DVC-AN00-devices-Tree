@@ -2,6 +2,11 @@ name: Release TWRP recovery_ramdisk
 
 on:
   workflow_dispatch:
+    inputs:
+      run_id:
+        description: Build run id
+        required: true
+        type: string
 
 permissions:
   contents: write
@@ -15,7 +20,7 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: recovery_ramdisk_twrp
-          run-id: 48753982341
+          run-id: ${{ inputs.run_id }}
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: out
 
@@ -25,10 +30,10 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: twrp-dvc-an00-48753982341
-          name: TWRP recovery_ramdisk — HUAWEI DVC-AN00
+          tag_name: twrp-dvc-an00-${{ inputs.run_id }}
+          name: TWRP recovery_ramdisk — HUAWEI DVC-AN00 (${{ inputs.run_id }})
           body: |
-            TWRP built from TeamWin recovery source (Android 10).
+            TWRP with adb root on boot, built from TeamWin recovery source (Android 10).
             Flash ONLY to recovery_ramdisk:
               fastboot flash recovery_ramdisk recovery_ramdisk_twrp.img
           files: out/recovery_ramdisk_twrp.img
