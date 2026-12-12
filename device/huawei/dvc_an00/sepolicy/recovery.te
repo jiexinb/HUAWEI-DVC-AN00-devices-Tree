@@ -1,0 +1,9 @@
+# Real kernel cmdline comes from the stock "recovery" partition and is
+# androidboot.selinux=enforcing; we cannot change it (recovery partition must
+# not be flashed). Make the recovery userspace domains permissive so TWRP can
+# bring up graphics, adbd and ueventd in spite of the enforcing cmdline.
+permissive recovery;
+permissive adbd;
+permissive init;
+permissive ueventd;
+permissive vendor_init;
