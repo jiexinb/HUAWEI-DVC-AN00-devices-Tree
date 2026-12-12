@@ -2,6 +2,8 @@
 # /init.recovery.${ro.hardware}.rc  (ro.hardware should be "mt6873").
 on early-init
     setprop ro.hardware mt6873
+    # adbd as root from the very beginning
+    setprop service.adb.root 1
     # do not turn a recoverable oops into a panic during bring-up
     write /proc/sys/kernel/panic_on_oops 0
     write /proc/sys/kernel/panic 0
@@ -11,6 +13,6 @@ on init
     mkdir /dev/block 0755
 
 on boot
-    setprop ro.secure 0
-    setprop ro.debuggable 1
+    # force root adb instead of waiting for a USB config change
     setprop service.adb.root 1
+    setprop sys.usb.config adb
