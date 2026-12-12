@@ -47,7 +47,7 @@ TARGET_PREBUILT_KERNEL := $(DEVICE_PATH)/prebuilt/Image.gz
 # ---------------- Recovery / filesystems ----------------
 TARGET_RECOVERY_FSTAB := $(DEVICE_PATH)/recovery.fstab
 TARGET_RECOVERY_DEVICE_DIRS := $(DEVICE_PATH)
-TARGET_RECOVERY_PIXEL_FORMAT := "RGBA_8888"
+TARGET_RECOVERY_PIXEL_FORMAT := "BGRA_8888"
 TARGET_USERIMAGES_USE_EXT4 := true
 TARGET_USERIMAGES_USE_F2FS := true
 TARGET_USES_MKE2FS := true
@@ -69,17 +69,22 @@ TW_THEME := portrait_hdpi
 TW_DEVICE_VERSION := DVC-AN00
 TW_DEFAULT_LANGUAGE := zh_CN
 TW_EXTRA_LANGUAGES := true
-TW_SCREEN_BLANK_ON_BOOT := true
+TW_SCREEN_BLANK_ON_BOOT := false
+TW_NO_SCREEN_BLANK := true
 TW_USE_TOOLBOX := true
 TW_INCLUDE_CRYPTO := false
 TW_INCLUDE_FUSE_EXFAT := true
 TW_INCLUDE_FUSE_NTFS := true
 TW_INCLUDE_NTFS_3G := true
 TW_MAX_BRIGHTNESS := 2047
-TW_DEFAULT_BRIGHTNESS := 1023
+TW_DEFAULT_BRIGHTNESS := 2047
 TW_BRIGHTNESS_PATH := "/sys/class/leds/lcd-backlight/brightness"
 RECOVERY_SDCARD_ON_DATA := true
 TARGET_RECOVERY_APPLY_DELAY := 0
+
+# Force permissive domains for recovery userspace even though the real kernel
+# cmdline (from the stock "recovery" partition) is androidboot.selinux=enforcing.
+BOARD_SEPOLICY_DIRS += $(DEVICE_PATH)/sepolicy
 
 # Touch/input: MTK touchscreen usually exposes /dev/input/event*; if touch is
 # wrong, set TW_INPUT_BLACKLIST to the offending device name (see dmesg).
